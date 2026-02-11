@@ -1,7 +1,7 @@
 {
   "project_info": {
     "author": "Aymen Mahmudi",
-    "book_title": "Children's Activity Book"
+    "book_title": "My First Activity Book"
   },
   "activities": [
     {
@@ -15,46 +15,156 @@
       "page_number": 2
     },
     {
-      "type": "number_maze",
-      "number": 10,
+      "type": "letter_maze",
+      "letter": "C",
       "page_number": 3
+    },
+    {
+      "type": "letter_maze",
+      "letter": "D",
+      "page_number": 4
+    },
+    {
+      "type": "letter_maze",
+      "letter": "E",
+      "page_number": 5
+    },
+    {
+      "type": "letter_maze",
+      "letter": "F",
+      "page_number": 6
+    },
+    {
+      "type": "number_maze",
+      "number": 1,
+      "page_number": 7
+    },
+    {
+      "type": "number_maze",
+      "number": 2,
+      "page_number": 8
+    },
+    {
+      "type": "number_maze",
+      "number": 3,
+      "page_number": 9
+    },
+    {
+      "type": "number_maze",
+      "number": 4,
+      "page_number": 10
+    },
+    {
+      "type": "number_maze",
+      "number": 5,
+      "page_number": 11
+    },
+    {
+      "type": "number_maze",
+      "number": 6,
+      "page_number": 12
     },
     {
       "type": "word_search",
       "words": ["CAT", "DOG", "BIRD", "FISH", "LION", "BEAR", "FROG", "DUCK"],
       "title": "Animal Word Search",
-      "page_number": 4
+      "page_number": 13
     },
     {
-      "type": "dot_to_dot",
-      "num_dots": 15,
-      "shape": "star",
-      "page_number": 5
+      "type": "word_search",
+      "words": ["RED", "BLUE", "GREEN", "YELLOW", "PINK", "ORANGE", "PURPLE", "BLACK"],
+      "title": "Color Word Search",
+      "page_number": 14
     },
     {
-      "type": "coloring_pattern",
-      "pattern_type": "geometric",
-      "page_number": 6
+      "type": "word_search",
+      "words": ["APPLE", "BANANA", "GRAPE", "ORANGE", "PEACH", "LEMON", "BERRY", "MELON"],
+      "title": "Fruit Word Search",
+      "page_number": 15
     },
     {
-      "type": "coloring_pattern",
-      "pattern_type": "circles",
-      "page_number": 7
+      "type": "word_search",
+      "words": ["SUN", "MOON", "STAR", "CLOUD", "RAIN", "SNOW", "WIND", "STORM"],
+      "title": "Weather Word Search",
+      "page_number": 16
+    },
+    {
+      "type": "word_search",
+      "words": ["CAR", "BIKE", "BOAT", "PLANE", "TRAIN", "BUS", "TRUCK", "SHIP"],
+      "title": "Transport Word Search",
+      "page_number": 17
+    },
+    {
+      "type": "word_search",
+      "words": ["BALL", "DOLL", "KITE", "BLOCKS", "PUZZLE", "TEDDY", "GAME", "ROBOT"],
+      "title": "Toy Word Search",
+      "page_number": 18
     },
     {
       "type": "alphabet_adventure",
       "letter": "A",
-      "page_number": 8
+      "page_number": 19
     },
     {
       "type": "alphabet_adventure",
       "letter": "B",
-      "page_number": 9
+      "page_number": 20
     },
     {
       "type": "alphabet_adventure",
       "letter": "C",
-      "page_number": 10
+      "page_number": 21
+    },
+    {
+      "type": "alphabet_adventure",
+      "letter": "D",
+      "page_number": 22
+    },
+    {
+      "type": "alphabet_adventure",
+      "letter": "E",
+      "page_number": 23
+    },
+    {
+      "type": "alphabet_adventure",
+      "letter": "F",
+      "page_number": 24
+    },
+    {
+      "type": "dot_to_dot",
+      "num_dots": 10,
+      "shape": "star",
+      "page_number": 25
+    },
+    {
+      "type": "dot_to_dot",
+      "num_dots": 12,
+      "shape": "circle",
+      "page_number": 26
+    },
+    {
+      "type": "dot_to_dot",
+      "num_dots": 15,
+      "shape": "heart",
+      "page_number": 27
+    },
+    {
+      "type": "dot_to_dot",
+      "num_dots": 20,
+      "shape": "square",
+      "page_number": 28
+    },
+    {
+      "type": "dot_to_dot",
+      "num_dots": 18,
+      "shape": "triangle",
+      "page_number": 29
+    },
+    {
+      "type": "dot_to_dot",
+      "num_dots": 25,
+      "shape": "diamond",
+      "page_number": 30
     }
   ]
 }
