@@ -1,0 +1,60 @@
+{
+  "project_info": {
+    "author": "Aymen Mahmudi",
+    "book_title": "Children's Activity Book"
+  },
+  "activities": [
+    {
+      "type": "letter_maze",
+      "letter": "A",
+      "page_number": 1
+    },
+    {
+      "type": "letter_maze",
+      "letter": "B",
+      "page_number": 2
+    },
+    {
+      "type": "number_maze",
+      "number": 10,
+      "page_number": 3
+    },
+    {
+      "type": "word_search",
+      "words": ["CAT", "DOG", "BIRD", "FISH", "LION", "BEAR", "FROG", "DUCK"],
+      "title": "Animal Word Search",
+      "page_number": 4
+    },
+    {
+      "type": "dot_to_dot",
+      "num_dots": 15,
+      "shape": "star",
+      "page_number": 5
+    },
+    {
+      "type": "coloring_pattern",
+      "pattern_type": "geometric",
+      "page_number": 6
+    },
+    {
+      "type": "coloring_pattern",
+      "pattern_type": "circles",
+      "page_number": 7
+    },
+    {
+      "type": "alphabet_adventure",
+      "letter": "A",
+      "page_number": 8
+    },
+    {
+      "type": "alphabet_adventure",
+      "letter": "B",
+      "page_number": 9
+    },
+    {
+      "type": "alphabet_adventure",
+      "letter": "C",
+      "page_number": 10
+    }
+  ]
+}

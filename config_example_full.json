@@ -1,0 +1,114 @@
+{
+  "project_info": {
+    "author": "Aymen Mahmudi",
+    "book_title": "My Amazing Activity Book for Kids"
+  },
+  "activities": [
+    {
+      "type": "letter_maze",
+      "letter": "A",
+      "page_number": 1
+    },
+    {
+      "type": "alphabet_adventure",
+      "letter": "A",
+      "page_number": 2
+    },
+    {
+      "type": "letter_maze",
+      "letter": "B",
+      "page_number": 3
+    },
+    {
+      "type": "alphabet_adventure",
+      "letter": "B",
+      "page_number": 4
+    },
+    {
+      "type": "letter_maze",
+      "letter": "C",
+      "page_number": 5
+    },
+    {
+      "type": "alphabet_adventure",
+      "letter": "C",
+      "page_number": 6
+    },
+    {
+      "type": "number_maze",
+      "number": 5,
+      "page_number": 7
+    },
+    {
+      "type": "number_maze",
+      "number": 10,
+      "page_number": 8
+    },
+    {
+      "type": "number_maze",
+      "number": 15,
+      "page_number": 9
+    },
+    {
+      "type": "dot_to_dot",
+      "num_dots": 10,
+      "shape": "circle",
+      "page_number": 10
+    },
+    {
+      "type": "dot_to_dot",
+      "num_dots": 12,
+      "shape": "star",
+      "page_number": 11
+    },
+    {
+      "type": "dot_to_dot",
+      "num_dots": 15,
+      "shape": "star",
+      "page_number": 12
+    },
+    {
+      "type": "word_search",
+      "words": ["CAT", "DOG", "BIRD", "FISH", "LION", "BEAR", "FROG", "DUCK"],
+      "title": "Animal Word Search",
+      "page_number": 13
+    },
+    {
+      "type": "word_search",
+      "words": ["RED", "BLUE", "GREEN", "YELLOW", "PINK", "ORANGE", "PURPLE", "BLACK"],
+      "title": "Color Word Search",
+      "page_number": 14
+    },
+    {
+      "type": "word_search",
+      "words": ["APPLE", "BANANA", "ORANGE", "GRAPE", "MELON", "BERRY", "PEACH", "MANGO"],
+      "title": "Fruit Word Search",
+      "page_number": 15
+    },
+    {
+      "type": "coloring_pattern",
+      "pattern_type": "geometric",
+      "page_number": 16
+    },
+    {
+      "type": "coloring_pattern",
+      "pattern_type": "circles",
+      "page_number": 17
+    },
+    {
+      "type": "coloring_pattern",
+      "pattern_type": "mandala",
+      "page_number": 18
+    },
+    {
+      "type": "coloring_pattern",
+      "pattern_type": "geometric",
+      "page_number": 19
+    },
+    {
+      "type": "coloring_pattern",
+      "pattern_type": "circles",
+      "page_number": 20
+    }
+  ]
+}
