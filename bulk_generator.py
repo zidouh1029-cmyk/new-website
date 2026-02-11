@@ -1,10 +1,12 @@
 """
 Bulk Activity Page Generator
 Generates multiple activity pages from a configuration file
+Supports PNG, PDF, or both formats with optional PDF combination
 """
 
 import json
 import os
+import argparse
 from kdp_activity_generator import (
     BasePageGenerator,
     LetterMazeGenerator,
@@ -19,8 +21,11 @@ from kdp_activity_generator import (
 class BulkGenerator:
     """Generate multiple activity pages from configuration"""
     
-    def __init__(self, config_file: str = "config.json"):
+    def __init__(self, config_file: str = "config.json", output_format: str = "png",
+                 combine_pdf: bool = False):
         self.config_file = config_file
+        self.output_format = output_format
+        self.combine_pdf = combine_pdf
         self.page_gen = BasePageGenerator()
         
         # Initialize all generators
@@ -66,12 +71,16 @@ class BulkGenerator:
         print(f"\nBook Title: {book_title}")
         print(f"Author: {author}")
         print(f"Output Directory: {output_dir}")
+        print(f"Output Format: {self.output_format.upper()}")
+        if self.combine_pdf:
+            print("PDF Combination: Enabled")
         print(f"\nGenerating {len(config.get('activities', []))} pages...")
         print("-" * 60)
         
         # Generate each activity
         activities = config.get('activities', [])
         success_count = 0
+        pdf_files = []  # Track PDF files for combination
         
         for idx, activity in enumerate(activities, 1):
             activity_type = activity.get('type')
@@ -87,15 +96,28 @@ class BulkGenerator:
                 
                 # Save the page
                 filename = f"page_{page_number:03d}_{activity_type}.png"
-                self.page_gen.save_page(img, filename, output_dir)
+                self.page_gen.save_page(img, filename, output_dir, self.output_format)
                 success_count += 1
+                
+                # Track PDF files for combination
+                if self.output_format in ['pdf', 'both']:
+                    pdf_filename = filename.replace('.png', '.pdf')
+                    pdf_files.append(os.path.join(output_dir, pdf_filename))
                 
             except Exception as e:
                 print(f"✗ Error generating {activity_type} (page {page_number}): {e}")
         
+        # Combine PDFs if requested
+        if self.combine_pdf and pdf_files:
+            print("-" * 60)
+            combined_path = os.path.join(output_dir, f"{book_title.replace(' ', '_')}_combined.pdf")
+            self.page_gen.combine_pdfs(pdf_files, combined_path)
+        
         print("-" * 60)
         print(f"\n✓ Successfully generated {success_count}/{len(activities)} pages")
         print(f"✓ Files saved to: {output_dir}/")
+        if self.combine_pdf and pdf_files:
+            print(f"✓ Combined PDF: {combined_path}")
         print("\n" + "=" * 60)
         print("Ready for Amazon KDP upload!")
         print("=" * 60)
@@ -152,15 +174,52 @@ class BulkGenerator:
 
 def main():
     """Main entry point"""
-    import sys
+    # Parse command-line arguments
+    parser = argparse.ArgumentParser(
+        description='Bulk Activity Page Generator - Generate multiple pages from config',
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  python bulk_generator.py                                    # Generate PNG files (default)
+  python bulk_generator.py --format pdf                       # Generate PDF files only
+  python bulk_generator.py --format both                      # Generate both PNG and PDF
+  python bulk_generator.py --format pdf --combine-pdf         # Generate PDFs and combine them
+  python bulk_generator.py config.json output --format both   # Custom config and output dir
+        """
+    )
     
-    # Check for config file argument
-    config_file = sys.argv[1] if len(sys.argv) > 1 else "config.json"
-    output_dir = sys.argv[2] if len(sys.argv) > 2 else "output"
+    parser.add_argument(
+        'config_file',
+        nargs='?',
+        default='config.json',
+        help='Configuration JSON file (default: config.json)'
+    )
+    
+    parser.add_argument(
+        'output_dir',
+        nargs='?',
+        default='output',
+        help='Output directory (default: output)'
+    )
+    
+    parser.add_argument(
+        '--format',
+        choices=['png', 'pdf', 'both'],
+        default='png',
+        help='Output format: png (default), pdf, or both'
+    )
+    
+    parser.add_argument(
+        '--combine-pdf',
+        action='store_true',
+        help='Combine all PDFs into one multi-page PDF (requires --format pdf or both)'
+    )
+    
+    args = parser.parse_args()
     
     # Generate all pages
-    generator = BulkGenerator(config_file)
-    generator.generate_all(output_dir)
+    generator = BulkGenerator(args.config_file, args.format, args.combine_pdf)
+    generator.generate_all(args.output_dir)
 
 
 if __name__ == "__main__":

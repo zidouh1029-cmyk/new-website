@@ -1,12 +1,16 @@
 """
 Amazon KDP Children's Activity Book Interior Page Generator
 Professional-grade PNG generator for print-ready activity pages
+Includes automatic PNG to PDF conversion for direct KDP upload
 """
 
 from PIL import Image, ImageDraw, ImageFont
 import os
-from typing import Tuple, Optional
+import argparse
+from typing import Tuple, Optional, List
 from abc import ABC, abstractmethod
+from reportlab.pdfgen import canvas
+from reportlab.lib.utils import ImageReader
 
 
 class PageConfig:
@@ -122,12 +126,96 @@ class BasePageGenerator:
         
         return (left, top, right, bottom)
     
-    def save_page(self, img: Image.Image, filename: str, output_dir: str = "output"):
-        """Save page as PNG with proper DPI"""
+    def save_page(self, img: Image.Image, filename: str, output_dir: str = "output",
+                  format: str = "png"):
+        """Save page as PNG and/or PDF with proper DPI
+        
+        Args:
+            img: PIL Image object
+            filename: Output filename (extension will be adjusted based on format)
+            output_dir: Output directory path
+            format: Output format - 'png', 'pdf', or 'both'
+        """
         os.makedirs(output_dir, exist_ok=True)
-        filepath = os.path.join(output_dir, filename)
-        img.save(filepath, "PNG", dpi=(self.config.DPI, self.config.DPI))
-        print(f"✓ Generated: {filepath}")
+        
+        # Save PNG
+        if format in ["png", "both"]:
+            png_filename = filename if filename.endswith('.png') else filename.replace('.pdf', '.png')
+            png_filepath = os.path.join(output_dir, png_filename)
+            img.save(png_filepath, "PNG", dpi=(self.config.DPI, self.config.DPI))
+            print(f"✓ Generated PNG: {png_filepath}")
+            
+            # Convert to PDF if requested
+            if format in ["pdf", "both"]:
+                pdf_filename = png_filename.replace('.png', '.pdf')
+                pdf_filepath = os.path.join(output_dir, pdf_filename)
+                self.convert_png_to_pdf(png_filepath, pdf_filepath)
+        
+        elif format == "pdf":
+            # Save PNG temporarily, convert to PDF, then optionally remove PNG
+            temp_png = filename if filename.endswith('.png') else filename.replace('.pdf', '.png')
+            temp_png_path = os.path.join(output_dir, temp_png)
+            img.save(temp_png_path, "PNG", dpi=(self.config.DPI, self.config.DPI))
+            
+            pdf_filename = temp_png.replace('.png', '.pdf')
+            pdf_filepath = os.path.join(output_dir, pdf_filename)
+            self.convert_png_to_pdf(temp_png_path, pdf_filepath)
+            
+            # Remove temporary PNG
+            os.remove(temp_png_path)
+    
+    def convert_png_to_pdf(self, png_path: str, pdf_path: str):
+        """Convert PNG to PDF maintaining exact dimensions at 300 DPI
+        
+        Args:
+            png_path: Path to input PNG file
+            pdf_path: Path to output PDF file
+        """
+        # Calculate page size in points (1 inch = 72 points)
+        # 840 pixels / 300 DPI = 2.8 inches = 201.6 points
+        # 828 pixels / 300 DPI = 2.76 inches = 198.72 points
+        width_points = (self.config.PAGE_WIDTH / self.config.DPI) * 72
+        height_points = (self.config.PAGE_HEIGHT / self.config.DPI) * 72
+        
+        # Create PDF
+        c = canvas.Canvas(pdf_path, pagesize=(width_points, height_points))
+        
+        # Draw image at exact size
+        img_reader = ImageReader(png_path)
+        c.drawImage(img_reader, 0, 0, width=width_points, height=height_points)
+        
+        c.save()
+        print(f"✓ Generated PDF: {pdf_path}")
+    
+    def combine_pdfs(self, pdf_files: List[str], output_path: str):
+        """Combine multiple PDF files into one multi-page PDF
+        
+        Args:
+            pdf_files: List of PDF file paths to combine
+            output_path: Path for the combined PDF output
+        """
+        from reportlab.pdfgen import canvas as pdf_canvas
+        from PyPDF2 import PdfReader, PdfWriter
+        
+        try:
+            writer = PdfWriter()
+            
+            for pdf_file in pdf_files:
+                if os.path.exists(pdf_file):
+                    reader = PdfReader(pdf_file)
+                    for page in reader.pages:
+                        writer.add_page(page)
+            
+            with open(output_path, 'wb') as output_file:
+                writer.write(output_file)
+            
+            print(f"✓ Combined PDF created: {output_path}")
+            print(f"  Total pages: {len(pdf_files)}")
+        except ImportError:
+            print("⚠ Warning: PyPDF2 not installed. Cannot combine PDFs.")
+            print("  Install with: pip install PyPDF2")
+        except Exception as e:
+            print(f"✗ Error combining PDFs: {e}")
 
 
 class ActivityGenerator(ABC):
@@ -564,11 +652,50 @@ class AlphabetAdventureGenerator(ActivityGenerator):
 
 # Example usage and testing
 if __name__ == "__main__":
+    # Parse command-line arguments
+    parser = argparse.ArgumentParser(
+        description='Amazon KDP Activity Book Generator - Generate print-ready activity pages',
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  python kdp_activity_generator.py                    # Generate PNG files (default)
+  python kdp_activity_generator.py --format pdf       # Generate PDF files only
+  python kdp_activity_generator.py --format both      # Generate both PNG and PDF
+  python kdp_activity_generator.py --output my_pages  # Custom output directory
+        """
+    )
+    
+    parser.add_argument(
+        '--format',
+        choices=['png', 'pdf', 'both'],
+        default='png',
+        help='Output format: png (default), pdf, or both'
+    )
+    
+    parser.add_argument(
+        '--output',
+        default='output',
+        help='Output directory (default: output)'
+    )
+    
+    parser.add_argument(
+        '--combine-pdf',
+        action='store_true',
+        help='Combine all PDFs into one multi-page PDF (requires --format pdf or both)'
+    )
+    
+    args = parser.parse_args()
+    
     print("Amazon KDP Activity Book Generator")
+    print("=" * 50)
+    print(f"Output Format: {args.format.upper()}")
+    print(f"Output Directory: {args.output}")
+    if args.combine_pdf:
+        print("PDF Combination: Enabled")
     print("=" * 50)
     
     # Create output directory
-    os.makedirs("output", exist_ok=True)
+    os.makedirs(args.output, exist_ok=True)
     
     # Initialize page generator
     page_gen = BasePageGenerator()
@@ -576,36 +703,60 @@ if __name__ == "__main__":
     # Generate sample pages
     print("\nGenerating sample activity pages...")
     
+    pdf_files = []  # Track PDF files for combination
+    
     # Letter Maze
     letter_maze = LetterMazeGenerator(page_gen)
     img = letter_maze.generate(letter='A', page_number=1)
-    page_gen.save_page(img, "letter_maze_A.png")
+    page_gen.save_page(img, "letter_maze_A.png", args.output, args.format)
+    if args.format in ['pdf', 'both']:
+        pdf_files.append(os.path.join(args.output, "letter_maze_A.pdf"))
     
     # Number Maze
     number_maze = NumberMazeGenerator(page_gen)
     img = number_maze.generate(number=10, page_number=2)
-    page_gen.save_page(img, "number_maze_10.png")
+    page_gen.save_page(img, "number_maze_10.png", args.output, args.format)
+    if args.format in ['pdf', 'both']:
+        pdf_files.append(os.path.join(args.output, "number_maze_10.pdf"))
     
     # Word Search
     word_search = WordSearchGenerator(page_gen)
     img = word_search.generate(words=['CAT', 'DOG', 'BIRD', 'FISH', 'LION'], page_number=3)
-    page_gen.save_page(img, "word_search.png")
+    page_gen.save_page(img, "word_search.png", args.output, args.format)
+    if args.format in ['pdf', 'both']:
+        pdf_files.append(os.path.join(args.output, "word_search.pdf"))
     
     # Dot-to-Dot
     dot_to_dot = DotToDotGenerator(page_gen)
     img = dot_to_dot.generate(num_dots=12, page_number=4, shape='star')
-    page_gen.save_page(img, "dot_to_dot_star.png")
+    page_gen.save_page(img, "dot_to_dot_star.png", args.output, args.format)
+    if args.format in ['pdf', 'both']:
+        pdf_files.append(os.path.join(args.output, "dot_to_dot_star.pdf"))
     
     # Coloring Pattern
     coloring = ColoringPatternGenerator(page_gen)
     img = coloring.generate(pattern_type='circles', page_number=5)
-    page_gen.save_page(img, "coloring_circles.png")
+    page_gen.save_page(img, "coloring_circles.png", args.output, args.format)
+    if args.format in ['pdf', 'both']:
+        pdf_files.append(os.path.join(args.output, "coloring_circles.pdf"))
     
     # Alphabet Adventure
     alphabet = AlphabetAdventureGenerator(page_gen)
     img = alphabet.generate(letter='A', page_number=6)
-    page_gen.save_page(img, "alphabet_adventure_A.png")
+    page_gen.save_page(img, "alphabet_adventure_A.png", args.output, args.format)
+    if args.format in ['pdf', 'both']:
+        pdf_files.append(os.path.join(args.output, "alphabet_adventure_A.pdf"))
+    
+    # Combine PDFs if requested
+    if args.combine_pdf and pdf_files:
+        combined_path = os.path.join(args.output, "activity_book_combined.pdf")
+        page_gen.combine_pdfs(pdf_files, combined_path)
     
     print("\n" + "=" * 50)
     print("✓ Sample pages generated successfully!")
-    print("Check the 'output' folder for PNG files.")
+    print(f"✓ Check the '{args.output}' folder for {args.format.upper()} files.")
+    if args.combine_pdf and pdf_files:
+        print(f"✓ Combined PDF: {os.path.join(args.output, 'activity_book_combined.pdf')}")
+    print("\n" + "=" * 50)
+    print("Ready for Amazon KDP upload!")
+    print("=" * 50)
